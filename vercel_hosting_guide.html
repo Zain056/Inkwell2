@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inkwell2 — Vercel Hosting Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 15px; }
+body { font-family: 'DM Sans', sans-serif; background: #f9f8f5; color: #1a1510; line-height: 1.65; }
+.page { max-width: 860px; margin: 0 auto; padding: 40px 48px 60px; }
+
+.doc-header { border-bottom: 3px solid #1a2744; padding-bottom: 28px; margin-bottom: 36px; }
+.doc-badge { display: inline-block; padding: 4px 12px; background: #c9a84c; color: #1a0800; font-family: 'JetBrains Mono', monospace; font-size: .72rem; border-radius: 4px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 14px; font-weight: 700; }
+.doc-title { font-family: 'Playfair Display', serif; font-size: 2.3rem; font-weight: 700; color: #1a2744; margin-bottom: 6px; line-height: 1.2; }
+.doc-title span { color: #c9a84c; }
+.doc-subtitle { color: #555; font-size: .95rem; margin-bottom: 14px; }
+.doc-meta { display: flex; gap: 20px; flex-wrap: wrap; font-family: 'JetBrains Mono', monospace; font-size: .73rem; color: #777; }
+.time-pill { background: #e8f4e8; border: 1px solid #a5d6a7; color: #2e7d32; padding: 2px 10px; border-radius: 12px; font-size: .7rem; font-family: 'JetBrains Mono', monospace; font-weight: 700; }
+
+.section { margin-bottom: 38px; }
+.section-title { font-family: 'Playfair Display', serif; font-size: 1.35rem; font-weight: 700; color: #1a2744; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; }
+.step-num { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: #1a2744; color: #c9a84c; font-family: 'JetBrains Mono', monospace; font-size: .82rem; font-weight: 700; flex-shrink: 0; }
+.section-body { padding-left: 2px; }
+.section-body p { margin-bottom: 10px; color: #333; font-size: .92rem; }
+
+.step-list { list-style: none; margin: 0; padding: 0; }
+.step-list li { display: flex; gap: 14px; margin-bottom: 12px; align-items: flex-start; padding: 12px 16px; background: #fff; border: 1px solid #e8e0d4; border-radius: 8px; font-size: .88rem; }
+.step-list li strong { display: block; color: #1a2744; margin-bottom: 3px; }
+.step-badge { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: #c9a84c; color: #1a0800; font-family: 'JetBrains Mono', monospace; font-size: .7rem; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+.step-list li .step-detail { color: #555; font-size: .83rem; margin-top: 2px; }
+
+.code-block { background: #1a1a2e; border-radius: 8px; padding: 16px 20px; font-family: 'JetBrains Mono', monospace; font-size: .78rem; color: #e0e0ff; white-space: pre; overflow-x: auto; margin: 12px 0; line-height: 1.75; }
+.code-kw { color: #81d4fa; }
+.code-str { color: #ef9a9a; }
+.code-val { color: #a5d6a7; }
+.code-cmt { color: #757575; font-style: italic; }
+.code-prop { color: #fff176; }
+
+.alert { padding: 13px 16px; border-radius: 8px; margin: 14px 0; font-size: .87rem; display: flex; gap: 12px; align-items: flex-start; }
+.alert.warn { background: #fff8e1; border-left: 4px solid #c9a84c; color: #5d4037; }
+.alert.danger { background: #fdecea; border-left: 4px solid #c62828; color: #6a1616; }
+.alert.success { background: #e8f5e9; border-left: 4px solid #2e7d32; color: #1b5e20; }
+.alert.info { background: #e3f2fd; border-left: 4px solid #1565c0; color: #0d2a56; }
+.alert-icon { font-size: 1.1rem; flex-shrink: 0; }
+
+.checklist { list-style: none; margin: 0; padding: 0; }
+.checklist li { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f0ece2; font-size: .88rem; }
+.checklist li:last-child { border-bottom: none; }
+.check-box { width: 20px; height: 20px; border: 2px solid #1a2744; border-radius: 4px; flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center; font-size: .75rem; color: #2e7d32; font-weight: 700; }
+
+.env-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; border: 1px solid #ddd; margin: 14px 0; }
+.env-table th { background: #1a2744; color: #c9a84c; font-family: 'JetBrains Mono', monospace; font-size: .72rem; padding: 10px 16px; text-align: left; text-transform: uppercase; letter-spacing: .7px; }
+.env-table td { padding: 9px 16px; font-size: .84rem; border-bottom: 1px solid #f0ece2; vertical-align: top; }
+.env-table tr:last-child td { border-bottom: none; }
+.env-table tr:nth-child(even) td { background: #faf9f6; }
+.env-key { font-family: 'JetBrains Mono', monospace; font-size: .8rem; color: #c62828; font-weight: 600; }
+.env-req { display: inline-block; padding: 2px 7px; border-radius: 10px; font-size: .68rem; font-family: 'JetBrains Mono', monospace; font-weight: 700; text-transform: uppercase; }
+.env-req.req { background: #fdecea; color: #c62828; }
+.env-req.opt { background: #e8f5e9; color: #2e7d32; }
+
+.page-break { page-break-before: always; padding-top: 40px; }
+.doc-footer { margin-top: 60px; padding-top: 20px; border-top: 2px solid #1a2744; display: flex; justify-content: space-between; align-items: center; font-size: .75rem; color: #888; font-family: 'JetBrains Mono', monospace; }
+.doc-footer strong { color: #1a2744; }
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 14px 0; }
+.option-card { background: #fff; border: 1px solid #e0d8c8; border-radius: 8px; padding: 16px; }
+.option-card h4 { font-family: 'Playfair Display', serif; font-size: 1rem; color: #1a2744; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+.option-card p { font-size: .82rem; color: #555; line-height: 1.55; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: .67rem; font-weight: 700; text-transform: uppercase; letter-spacing: .7px; font-family: 'JetBrains Mono', monospace; }
+.badge.free { background: #e8f5e9; color: #2e7d32; }
+.badge.recommended { background: #e3f2fd; color: #1565c0; }
+.badge.caution { background: #fff8e1; color: #c9a84c; }
+
+@media print {
+  body { background: #fff; font-size: 13px; }
+  .page { padding: 20px 28px; max-width: none; }
+  .step-list li { break-inside: avoid; background: #fafafa; }
+  .section { break-inside: avoid; }
+  .code-block { background: #f0f0f0; color: #1a1a1a; font-size: .72rem; border: 1px solid #ccc; }
+  .code-kw { color: #0d47a1; } .code-str { color: #b71c1c; } .code-val { color: #1b5e20; } .code-prop { color: #4a148c; } .code-cmt { color: #616161; }
+  .alert.warn { background: #fffde7; border-left-color: #f9a825; }
+  .alert.danger { background: #ffebee; border-left-color: #e53935; }
+  .alert.success { background: #f1f8e9; border-left-color: #558b2f; }
+  .alert.info { background: #e8eaf6; border-left-color: #3949ab; }
+  .two-col { grid-template-columns: 1fr 1fr; }
+  @page { margin: 1.5cm 1.8cm; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="doc-header">
+  <div class="doc-badge">&#9654; Deployment Guide</div>
+  <h1 class="doc-title">Inkwell2 &mdash; <span>Vercel Hosting</span></h1>
+  <p class="doc-subtitle">Step-by-step guide to deploying Inkwell2 (PHP) to Vercel with a free cloud MySQL database</p>
+  <div class="doc-meta">
+    <span>Version: 1.0 &bull; August 2026</span>
+    <span>Target: Vercel + PlanetScale/Railway</span>
+    <span>Estimated time: <span class="time-pill">~45 minutes</span></span>
+  </div>
+</div>
+
+<!-- SECTION 1: OVERVIEW -->
+<div class="section">
+  <h2 class="section-title"><span class="step-num">1</span> Architecture Overview</h2>
+  <div class="section-body">
+    <p>Inkwell2 is a PHP application that runs on Vercel using the <strong>vercel-php runtime</strong>, which converts PHP files into serverless functions. Static assets (CSS, JS, images) are served directly from Vercel&rsquo;s global CDN.</p>
+    <div class="two-col">
+      <div class="option-card">
+        <h4>&#9729; Vercel <span class="badge recommended">Recommended</span></h4>
+        <p>Hosts the PHP application. Free tier includes 100 GB bandwidth, unlimited deployments, and a free SSL certificate with custom domain support.</p>
+      </div>
+      <div class="option-card">
+        <h4>&#128202; PlanetScale <span class="badge free">Free</span></h4>
+        <p>MySQL-compatible cloud database. Free tier: 5 GB storage, 1 billion row reads/month. No credit card required. Ideal for production Inkwell deployments.</p>
+      </div>
+    </div>
+    <div class="alert info">
+      <span class="alert-icon">&#8505;</span>
+      <span><strong>How it works:</strong> <code>index.php</code> becomes a serverless function. All routes are rewritten to it via <code>vercel.json</code>. The PHP runtime handles sessions, PDO, and standard PHP functions.</span>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 2: PREREQUISITES -->
+<div class="section">
+  <h2 class="section-title"><span class="step-num">2</span> Prerequisites Checklist</h2>
+  <div class="section-body">
+    <ul class="checklist">
+      <li><div class="check-box">&#10003;</div><span><strong>Node.js 18+</strong> &mdash; Required for Vercel CLI. Download from nodejs.org</span></li>
+      <li><div class="check-box">&#10003;</div><span><strong>Git</strong> &mdash; Required to push code to GitHub. Download from git-scm.com</span></li>
+      <li><div class="check-box">&#10003;</div><span><strong>GitHub account</strong> &mdash; Free account at github.com. Vercel deploys from GitHub.</span></li>
+      <li><div class="check-box">&#10003;</div><span><strong>Vercel account</strong> &mdash; Free at vercel.com. Sign up with GitHub for easy integration.</span></li>
+      <li><div class="check-box">&#10003;</div><span><strong>PlanetScale account</strong> &mdash; Free at planetscale.com (recommended) or Railway at railway.app</span></li>
+      <li><div class="check-box">&#10003;</div><span><strong>Inkwell2 project folder</strong> &mdash; Your <code>C:\xampp\htdocs\inkwell2\</code> directory ready to go</span></li>
+    </ul>
+  </div>
+</div>
+
+<!-- SECTION 3: DATABASE -->
+<div class="section">
+  <h2 class="section-title"><span class="step-num">3</span> Cloud Database Setup (PlanetScale)</h2>
+  <div class="section-body">
+    <p>PlanetScale offers a free MySQL-compatible database with no foreign keys at DDL level (handled at application level).</p>
+    <ul class="step-list">
+      <li><span class="step-badge">1</span><div><strong>Create PlanetScale account</strong><div class="step-detail">Go to <strong>planetscale.com</strong> &rarr; Sign Up with Google &rarr; Verify email</div></div></li>
+      <li><span class="step-badge">2</span><div><strong>Create database</strong><div class="step-detail">Click &ldquo;New Database&rdquo; &rarr; Name: <code>inkwell_db</code> &rarr; Choose region closest to you &rarr; Create</div></div></li>
+      <li><span class="step-badge">3</span><div><strong>Get connection credentials</strong><div class="step-detail">Click &ldquo;Connect&rdquo; &rarr; Select &ldquo;PHP (PDO)&rdquo; &rarr; Copy the credentials (host, username, password, database)</div></div></li>
+      <li><span class="step-badge">4</span><div><strong>Import the schema</strong><div class="step-detail">In PlanetScale Console (web): paste contents of <code>schema.sql</code>, then paste <code>migration_music_video.sql</code></div></div></li>
+      <li><span class="step-badge">5</span><div><strong>Update .env file</strong><div class="step-detail">Set DB_HOST, DB_USER, DB_PASS, DB_NAME from PlanetScale credentials. Set DB_PORT=3306.</div></div></li>
+    </ul>
+    <div class="alert warn">
+      <span class="alert-icon">&#9888;</span>
+      <span><strong>PlanetScale note:</strong> PlanetScale does not support foreign key constraints at the DDL level. The <code>FOREIGN KEY</code> lines in the SQL will be ignored silently &mdash; this is expected and fine. Application logic enforces referential integrity.</span>
+    </div>
+    <p style="margin-top:12px"><strong>Alternative: Railway.app</strong></p>
+    <ul class="step-list">
+      <li><span class="step-badge">1</span><div><strong>Create Railway project</strong><div class="step-detail">Go to railway.app &rarr; New Project &rarr; Provision MySQL &rarr; Click the MySQL service &rarr; Variables tab for credentials</div></div></li>
+      <li><span class="step-badge">2</span><div><strong>Import schema via Railway shell</strong><div class="step-detail">Use the &ldquo;Data&rdquo; tab or connect via TablePlus/DBeaver to run schema.sql then migration_music_video.sql</div></div></li>
+    </ul>
+  </div>
+</div>
+
+<div class="page-break"></div>
+
+<!-- SECTION 4: GITHUB -->
+<div class="section">
+  <h2 class="section-title"><span class="step-num">4</span> Push Code to GitHub</h2>
+  <div class="section-body">
+    <div class="alert danger">
+      <span class="alert-icon">&#128683;</span>
+      <span><strong>CRITICAL SECURITY:</strong> Add <code>.env</code> to your <code>.gitignore</code> file BEFORE running <code>git add .</code> to prevent exposing database credentials and API keys!</span>
+    </div>
+    <p>First, create a <code>.gitignore</code> file in the project root if it doesn&rsquo;t exist:</p>
+    <div class="code-block"><span class="code-cmt"># .gitignore</span>
+<span class="code-val">.env</span>
+<span class="code-val">uploads/covers/*</span>
+<span class="code-val">uploads/avatars/*</span>
+<span class="code-val">uploads/music/*</span>
+<span class="code-val">uploads/videos/*</span>
+<span class="code-val">uploads/story_images/*</span>
+<span class="code-val">.DS_Store</span>
+<span class="code-val">*.log</span></div>
+    <p>Then create a GitHub repository and push:</p>
+    <div class="code-block"><span class="code-cmt"># In your inkwell2 project directory</span>
+<span class="code-kw">git</span> init
+<span class="code-kw">git</span> add .
+<span class="code-kw">git</span> commit -m <span class="code-str">"Initial Inkwell2 deployment"</span>
+
+<span class="code-cmt"># Create repo at github.com first, then:</span>
+<span class="code-kw">git</span> remote add origin https://github.com/yourusername/inkwell2.git
+<span class="code-kw">git</span> branch -M main
+<span class="code-kw">git</span> push -u origin main</div>
+  </div>
+</div>
+
+<!-- SECTION 5: VERCEL DEPLOY -->
+<div class="section">
+  <h2 class="section-title"><span class="step-num">5</span> Deploy to Vercel</h2>
+  <div class="section-body">
+    <ul class="step-list">
+      <li><span class="step-badge">1</span><div><strong>Go to vercel.com</strong><div class="step-detail">Sign in &rarr; Click &ldquo;Add New&rdquo; &rarr; &ldquo;Project&rdquo;</div></div></li>
+      <li><span class="step-badge">2</span><div><strong>Import from GitHub</strong><div class="step-detail">Click &ldquo;Import&rdquo; next to your <code>inkwell2</code> repository</div></div></li>
+      <li><span class="step-badge">3</span><div><strong>Configure project</strong><div class="step-detail">Framework Preset: <strong>Other</strong> &bull; Root Directory: <code>./</code> &bull; Build Command: (leave empty) &bull; Output Directory: (leave empty)</div></div></li>
+      <li><span class="step-badge">4</span><div><strong>Add Environment Variables</strong><div class="step-detail">Click &ldquo;Environment Variables&rdquo; &rarr; Add each variable from your <code>.env</code> file (see table below)</div></div></li>
+      <li><span class="step-badge">5</span><div><strong>Click &ldquo;Deploy&rdquo;!</strong><div class="step-detail">Vercel will build and deploy. First deployment takes ~2 minutes. You&rsquo;ll get a URL like <code>inkwell2.vercel.app</code></div></div></li>
+    </ul>
+  </div>
+</div>
+
+<!-- SECTION 6: ENV VARS -->
+<div class="section">
+  <h2 class="section-title"><span class="step-num">6</span> Environment Variables</h2>
+  <div class="section-body">
+    <p>Add these in the Vercel dashboard under Project Settings &rarr; Environment Variables:</p>
+    <table class="env-table">
+      <thead><tr><th>Variable</th><th>Example Value</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><span class="env-key">DB_HOST</span></td><td>aws.connect.psdb.cloud</td><td><span class="env-req req">Required</span></td><td>PlanetScale/Railway host</td></tr>
+        <tr><td><span class="env-key">DB_PORT</span></td><td>3306</td><td><span class="env-req req">Required</span></td><td>Database port</td></tr>
+        <tr><td><span class="env-key">DB_NAME</span></td><td>inkwell_db</td><td><span class="env-req req">Required</span></td><td>Database name</td></tr>
+        <tr><td><span class="env-key">DB_USER</span></td><td>your-username</td><td><span class="env-req req">Required</span></td><td>Database user</td></tr>
+        <tr><td><span class="env-key">DB_PASS</span></td><td>pscale_pw_xxxx</td><td><span class="env-req req">Required</span></td><td>Database password</td></tr>
+        <tr><td><span class="env-key">GEMINI_API_KEY</span></td><td>AIzaSy...</td><td><span class="env-req opt">Optional</span></td><td>For AI writing features. Get free at aistudio.google.com</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- SECTION 7: VERCEL.JSON -->
+<div class="section">
+  <h2 class="section-title"><span class="step-num">7</span> vercel.json Configuration</h2>
+  <div class="section-body">
+    <p>This file is already in your project root. Verify it contains:</p>
+    <div class="code-block">{
+  <span class="code-prop">"functions"</span>: {
+    <span class="code-prop">"index.php"</span>: { <span class="code-prop">"runtime"</span>: <span class="code-str">"vercel-php@0.6.0"</span>, <span class="code-prop">"maxDuration"</span>: 30 }
+  },
+  <span class="code-prop">"routes"</span>: [
+    { <span class="code-prop">"src"</span>: <span class="code-str">"/assets/(.*)"</span>,  <span class="code-prop">"dest"</span>: <span class="code-str">"/assets/$1"</span> },
+    { <span class="code-prop">"src"</span>: <span class="code-str">"/uploads/(.*)"</span>, <span class="code-prop">"dest"</span>: <span class="code-str">"/uploads/$1"</span> },
+    { <span class="code-prop">"src"</span>: <span class="code-str">"/(.*)"</span>,           <span class="code-prop">"dest"</span>: <span class="code-str">"/index.php"</span> }
+  ]
+}</div>
+  </div>
+</div>
+
+<div class="page-break"></div>
+
+<!-- SECTION 8: UPLOADS LIMITATION -->
+<div class="section">
+  <h2 class="section-title"><span class="step-num">8</span> File Uploads &mdash; Critical Limitation</h2>
+  <div class="section-body">
+    <div class="alert danger">
+      <span class="alert-icon">&#128683;</span>
+      <span><strong>IMPORTANT:</strong> Vercel serverless functions run on a <strong>read-only filesystem</strong>. File uploads (cover images, music, videos, avatars) will NOT persist between function calls.</span>
+    </div>
+    <p><strong>Solution: Use Cloudinary (Free)</strong></p>
+    <ul class="step-list">
+      <li><span class="step-badge">1</span><div><strong>Create free Cloudinary account</strong><div class="step-detail">Go to cloudinary.com &rarr; Sign Up Free &bull; Free tier: 25 GB storage, 25 GB bandwidth/month</div></div></li>
+      <li><span class="step-badge">2</span><div><strong>Get your credentials</strong><div class="step-detail">Dashboard &rarr; Copy: Cloud Name, API Key, API Secret</div></div></li>
+      <li><span class="step-badge">3</span><div><strong>Install PHP SDK via Composer</strong><div class="step-detail"><code>composer require cloudinary/cloudinary_php</code></div></div></li>
+      <li><span class="step-badge">4</span><div><strong>Add to Environment Variables</strong><div class="step-detail">Add <code>CLOUDINARY_URL=cloudinary://api_key:api_secret@cloud_name</code> to Vercel env vars</div></div></li>
+      <li><span class="step-badge">5</span><div><strong>Update upload handlers</strong><div class="step-detail">Replace <code>move_uploaded_file()</code> in StoryController.php and ImageController.php with Cloudinary upload calls that return a URL</div></div></li>
+    </ul>
+    <div class="alert success">
+      <span class="alert-icon">&#10003;</span>
+      <span><strong>Alternative:</strong> Vercel Blob Storage (beta) &mdash; native to Vercel, simple integration. Check <code>vercel.com/docs/storage/vercel-blob</code> for the latest PHP support status.</span>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 9: CUSTOM DOMAIN -->
+<div class="section">
+  <h2 class="section-title"><span class="step-num">9</span> Custom Domain (Optional)</h2>
+  <div class="section-body">
+    <ul class="step-list">
+      <li><span class="step-badge">1</span><div><strong>Go to Vercel Dashboard &rarr; Project &rarr; Settings &rarr; Domains</strong><div class="step-detail">Click &ldquo;Add Domain&rdquo; and enter your domain (e.g. inkwell.yourdomain.com)</div></div></li>
+      <li><span class="step-badge">2</span><div><strong>Add DNS record</strong><div class="step-detail">At your domain registrar (GoDaddy, Namecheap, etc.) add a CNAME record pointing to <code>cname.vercel-dns.com</code></div></div></li>
+      <li><span class="step-badge">3</span><div><strong>SSL is automatic</strong><div class="step-detail">Vercel provisions a free Let&rsquo;s Encrypt SSL certificate automatically within 1-2 minutes</div></div></li>
+    </ul>
+  </div>
+</div>
+
+<!-- SECTION 10: TROUBLESHOOTING -->
+<div class="section">
+  <h2 class="section-title"><span class="step-num">10</span> Troubleshooting</h2>
+  <div class="section-body">
+    <ul class="step-list">
+      <li><span class="step-badge">&#9888;</span><div><strong>Error: &ldquo;Cannot connect to MySQL&rdquo;</strong><div class="step-detail">Check environment variables in Vercel dashboard. For PlanetScale, add SSL: set <code>DB_SSL=true</code> and ensure PDO connects with <code>PDO::MYSQL_ATTR_SSL_CA</code></div></div></li>
+      <li><span class="step-badge">&#9888;</span><div><strong>Error: &ldquo;Function Timeout&rdquo; (504)</strong><div class="step-detail">Add <code>"maxDuration": 60</code> to your function in vercel.json. Free tier allows up to 60 seconds.</div></div></li>
+      <li><span class="step-badge">&#9888;</span><div><strong>Uploads not saving</strong><div class="step-detail">Expected behaviour on Vercel. Implement Cloudinary as described in Section 8.</div></div></li>
+      <li><span class="step-badge">&#9888;</span><div><strong>PHP version issues</strong><div class="step-detail">Specify PHP version in vercel.json: change runtime to <code>vercel-php@0.7.0</code> for PHP 8.2+</div></div></li>
+      <li><span class="step-badge">&#9888;</span><div><strong>Sessions not persisting</strong><div class="step-detail">Vercel serverless functions are stateless. Sessions work across requests via cookies as normal. If issues occur, consider using a Redis session store.</div></div></li>
+      <li><span class="step-badge">&#9888;</span><div><strong>PlanetScale SSL error</strong><div class="step-detail">Add <code>?ssl[ca]=/etc/ssl/certs/ca-certificates.crt</code> to DSN, or use <code>PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT =&gt; false</code></div></div></li>
+    </ul>
+  </div>
+</div>
+
+<div class="doc-footer">
+  <span><strong>Inkwell2</strong> &mdash; Vercel Hosting Guide v1.0</span>
+  <span>For support: check vercel.com/docs &amp; planetscale.com/docs</span>
+</div>
+
+</div><!-- /page -->
+</body>
+</html>

@@ -1,0 +1,648 @@
+/* =============================================================
+   INKWELL — UI OVERRIDES v2.0
+   Fixes: cursor trail, white hero bleed, light card background,
+          navbar spacing, filter pills, consistent dark theme.
+   ============================================================= */
+
+/* ── 1. KILL CURSOR TRAIL COMPLETELY ──────────────────────── */
+.cursor-drop,
+.cursor-trail,
+.ink-cursor,
+[class*="cursor-drop"] {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+/* Ensure normal browser cursor everywhere */
+*, *::before, *::after {
+  cursor: unset;
+}
+body { cursor: default; }
+a, button, [role="button"], label, select,
+input[type="submit"], input[type="button"],
+input[type="checkbox"], input[type="radio"],
+.btn, .filter-btn, .nav-link, .navbar-brand,
+.hamburger, .theme-toggle, .sp-skip, .card-link,
+.story-card, .scroll-top-btn, [onclick] {
+  cursor: pointer;
+}
+input, textarea { cursor: text; }
+
+/* ── 2. FORCE DARK BACKGROUND EVERYWHERE ─────────────────── */
+html, body {
+  background-color: #080508 !important;
+}
+
+/* ── 3. NAVBAR — FULLY DARK, PROPERLY SPACED ─────────────── */
+nav.navbar {
+  background: rgba(8, 5, 8, 0.95) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  border-bottom: 1px solid rgba(201, 168, 76, 0.12) !important;
+  padding: 0 clamp(16px, 4vw, 40px) !important;
+  height: 64px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 900 !important;
+}
+
+.navbar-brand {
+  font-family: 'Dancing Script', cursive !important;
+  font-size: 1.7rem !important;
+  font-weight: 700 !important;
+  color: #c9a84c !important;
+  text-shadow: 0 0 20px rgba(201, 168, 76, 0.3) !important;
+  text-decoration: none !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  flex-shrink: 0 !important;
+}
+.navbar-brand:hover { opacity: 0.85; }
+.navbar-logo { display: none; } /* hide quill icon, logo text is enough */
+.navbar-wordmark { color: inherit !important; font-family: inherit !important; font-size: inherit !important; }
+
+.nav-links {
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  flex-wrap: nowrap !important;
+}
+
+.nav-links a {
+  color: rgba(200, 192, 196, 0.75) !important;
+  font-family: 'DM Sans', sans-serif !important;
+  font-size: 0.9rem !important;
+  font-weight: 500 !important;
+  padding: 8px 14px !important;
+  border-radius: 8px !important;
+  transition: all 0.2s ease !important;
+  text-decoration: none !important;
+  white-space: nowrap !important;
+  letter-spacing: 0 !important;
+}
+.nav-links a:hover {
+  color: #e8e3e5 !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+}
+.nav-links a[aria-current="page"] {
+  color: #c9a84c !important;
+  background: rgba(201, 168, 76, 0.08) !important;
+}
+
+/* Write button — gold pill */
+.nav-links a.btn.btn-primary.btn-sm,
+.nav-links a.btn-primary {
+  background: linear-gradient(135deg, #c9a84c, #a8832a) !important;
+  color: #1a0800 !important;
+  border: none !important;
+  font-weight: 700 !important;
+  padding: 8px 18px !important;
+  border-radius: 99px !important;
+  font-size: 0.85rem !important;
+  box-shadow: 0 2px 14px rgba(201, 168, 76, 0.22) !important;
+  letter-spacing: 0.2px !important;
+  margin-right: 4px !important;
+}
+.nav-links a.btn.btn-primary.btn-sm:hover,
+.nav-links a.btn-primary:hover {
+  background: linear-gradient(135deg, #ddb93c, #c9a84c) !important;
+  color: #1a0800 !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 18px rgba(201, 168, 76, 0.35) !important;
+}
+
+.nav-welcome {
+  font-size: 0.82rem !important;
+  color: rgba(139, 125, 132, 0.65) !important;
+  white-space: nowrap !important;
+  margin-right: 4px !important;
+}
+.nav-welcome strong { color: rgba(200, 192, 196, 0.85) !important; }
+
+.nav-danger {
+  color: rgba(255, 120, 120, 0.7) !important;
+}
+.nav-danger:hover {
+  color: #ff8a9c !important;
+  background: rgba(139, 26, 46, 0.12) !important;
+}
+
+.theme-toggle {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 50% !important;
+  border: 1px solid rgba(255,255,255,0.1) !important;
+  background: rgba(255,255,255,0.04) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 0.95rem !important;
+  transition: all 0.2s !important;
+  cursor: pointer !important;
+  flex-shrink: 0 !important;
+}
+.theme-toggle:hover {
+  border-color: rgba(201, 168, 76, 0.35) !important;
+  background: rgba(201, 168, 76, 0.06) !important;
+  transform: rotate(18deg) !important;
+}
+
+.nav-profile-btn, .nav-avatar-wrap {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 50% !important;
+  border: 1px solid rgba(255,255,255,0.1) !important;
+  color: rgba(200, 192, 196, 0.6) !important;
+  transition: all 0.2s !important;
+  padding: 0 !important;
+  background: rgba(255,255,255,0.03) !important;
+}
+.nav-profile-btn:hover, .nav-avatar-wrap:hover {
+  border-color: rgba(201, 168, 76, 0.4) !important;
+  color: #c9a84c !important;
+  background: rgba(201, 168, 76, 0.06) !important;
+}
+
+/* ── 4. HERO — DARK BACKGROUND, NO WHITE BLEED ───────────── */
+.dash-hero {
+  background: linear-gradient(160deg, #080508 0%, #110b0f 50%, #0e0b12 100%) !important;
+  min-height: clamp(260px, 40vw, 440px) !important;
+  position: relative !important;
+  overflow: hidden !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+/* Kill white gradient bleeding from Vanta */
+.dash-hero::before {
+  background:
+    radial-gradient(ellipse at 10% 50%, rgba(201,168,76,0.09) 0%, transparent 50%),
+    radial-gradient(ellipse at 90% 50%, rgba(139,26,46,0.06) 0%, transparent 50%) !important;
+}
+
+/* Force the gradient overlay to be dark→transparent, not white */
+.dash-hero-grad {
+  background: linear-gradient(105deg, #080508 0%, rgba(8,5,8,0.65) 45%, transparent 100%) !important;
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 1 !important;
+  pointer-events: none !important;
+}
+
+.dash-hero-vanta {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  opacity: 0.55 !important;
+  filter: hue-rotate(10deg) !important;
+}
+
+.dash-hero-content {
+  position: relative !important;
+  z-index: 2 !important;
+  padding: 0 clamp(24px, 5vw, 80px) !important;
+}
+
+.dash-hero-title {
+  font-family: 'Playfair Display', serif !important;
+  font-size: clamp(2.2rem, 6vw, 4rem) !important;
+  font-weight: 700 !important;
+  color: #e8e3e5 !important;
+  line-height: 1.15 !important;
+  margin-bottom: 12px !important;
+  text-shadow: 0 2px 30px rgba(0,0,0,0.5) !important;
+}
+.dash-hero-title span {
+  color: #c9a84c !important;
+  font-style: italic !important;
+}
+.dash-hero-sub {
+  font-family: 'Playfair Display', serif !important;
+  font-size: clamp(1rem, 2.5vw, 1.3rem) !important;
+  font-style: italic !important;
+  color: rgba(201, 168, 76, 0.75) !important;
+  text-shadow: 0 1px 10px rgba(0,0,0,0.4) !important;
+}
+
+/* Animated ink lines in hero */
+.dash-hero-lines { position: absolute !important; inset: 0 !important; overflow: hidden !important; pointer-events: none !important; z-index: 0 !important; }
+.dash-hero-line {
+  position: absolute !important;
+  left: 0 !important;
+  height: 1px !important;
+  background: linear-gradient(90deg, transparent, rgba(201,168,76,0.08) 40%, rgba(201,168,76,0.08) 60%, transparent) !important;
+  animation: lineScrawl var(--dur,6s) ease-in-out infinite var(--del,0s) !important;
+}
+
+/* ── 5. STORY CARDS — DARK GLASS ─────────────────────────── */
+.story-card {
+  background: rgba(17, 11, 15, 0.85) !important;
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease !important;
+}
+.story-card:hover {
+  transform: translateY(-5px) !important;
+  border-color: rgba(201, 168, 76, 0.25) !important;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(201,168,76,0.08) !important;
+}
+
+.card-body {
+  background: rgba(17, 11, 15, 0.9) !important;
+  padding: 18px !important;
+}
+
+/* Cover title card - dark paper not beige */
+.card-cover-title {
+  background: linear-gradient(145deg, #1a0e15, #110b0f) !important;
+  border-bottom: 1px solid rgba(255,255,255,0.06) !important;
+}
+.card-cover-title::before {
+  background:
+    radial-gradient(ellipse at 30% 30%, rgba(201,168,76,0.12), transparent 55%),
+    radial-gradient(ellipse at 75% 75%, rgba(139,26,46,0.08), transparent 55%) !important;
+}
+/* Ruled paper lines - subtle dark version */
+.card-cover-title::after {
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 18px,
+    rgba(201, 168, 76, 0.04) 18px,
+    rgba(201, 168, 76, 0.04) 19px
+  ) !important;
+}
+
+.card-cover {
+  border-bottom: 1px solid rgba(255,255,255,0.06) !important;
+}
+
+.card-title, .story-title {
+  color: #e8e3e5 !important;
+}
+.card-excerpt, .story-preview {
+  color: rgba(196, 185, 190, 0.75) !important;
+}
+.card-footer {
+  border-top: 1px solid rgba(255,255,255,0.06) !important;
+}
+
+/* ── 6. CONTROLS AREA — DARK ──────────────────────────────── */
+.controls-bar,
+.controls {
+  background: transparent !important;
+}
+
+.search-input, .search-bar {
+  background: rgba(255,255,255,0.04) !important;
+  border-color: rgba(255,255,255,0.1) !important;
+  color: #e8e3e5 !important;
+}
+.search-input:focus, .search-bar:focus {
+  background: rgba(255,255,255,0.07) !important;
+  border-color: rgba(201,168,76,0.35) !important;
+  box-shadow: 0 0 0 3px rgba(201,168,76,0.08) !important;
+}
+
+/* ── 7. FILTER PILLS — DARK ───────────────────────────────── */
+.filter-btn {
+  background: rgba(17, 11, 15, 0.8) !important;
+  border: 1px solid rgba(255,255,255,0.09) !important;
+  color: rgba(139,125,132,0.85) !important;
+  font-family: 'DM Sans', sans-serif !important;
+  font-size: 0.78rem !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.3px !important;
+  padding: 7px 16px !important;
+  border-radius: 99px !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+  white-space: nowrap !important;
+  text-transform: none !important;
+}
+.filter-btn:hover {
+  background: rgba(255,255,255,0.06) !important;
+  color: #e8e3e5 !important;
+  border-color: rgba(255,255,255,0.15) !important;
+}
+.filter-btn.active {
+  background: rgba(201,168,76,0.14) !important;
+  color: #c9a84c !important;
+  border-color: rgba(201,168,76,0.35) !important;
+  font-weight: 600 !important;
+}
+
+/* ── 8. CONTAINER BELOW HERO ─────────────────────────────── */
+.container {
+  background: transparent !important;
+}
+
+/* Section between hero and cards */
+.container > * {
+  color: #e8e3e5;
+}
+
+/* Story count text */
+.stories-count, [class*="count"], small {
+  color: rgba(139,125,132,0.7) !important;
+}
+
+/* ── 9. SCROLL TOP BUTTON ────────────────────────────────── */
+.scroll-top-btn {
+  background: rgba(17,11,15,0.9) !important;
+  border-color: rgba(201,168,76,0.2) !important;
+  color: rgba(200,192,196,0.7) !important;
+}
+.scroll-top-btn:hover {
+  background: #c9a84c !important;
+  color: #1a0800 !important;
+  border-color: #c9a84c !important;
+  transform: translateY(-3px) !important;
+}
+
+/* ── 10. PROGRESS BAR ────────────────────────────────────── */
+.progress-rail {
+  background: linear-gradient(90deg, #c9a84c, #e8c97a) !important;
+  height: 2px !important;
+  z-index: 9999 !important;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  transition: width 0.1s linear !important;
+}
+
+/* ── 11. SPLASH SCREEN — IMPROVED ────────────────────────── */
+/* Splash exit uses opacity fade, keep it dark */
+.iw-splash {
+  background: #080508 !important;
+}
+
+/* ── 12. DASHBOARD FEED ──────────────────────────────────── */
+.feed {
+  padding-top: 8px !important;
+  padding-bottom: 60px !important;
+}
+
+/* Empty state */
+.empty-state {
+  background: rgba(17,11,15,0.6) !important;
+  border: 1px dashed rgba(255,255,255,0.07) !important;
+  border-radius: 12px !important;
+  padding: 60px 24px !important;
+}
+
+/* ── 13. GLOBAL TOAST ────────────────────────────────────── */
+.global-toast {
+  background: rgba(17,11,15,0.95) !important;
+  border-color: rgba(255,255,255,0.1) !important;
+  backdrop-filter: blur(16px) !important;
+}
+
+/* ── 14. SSP OVERLAY ─────────────────────────────────────── */
+.ssp-overlay {
+  background: rgba(8,5,8,0.85) !important;
+  backdrop-filter: blur(12px) !important;
+}
+.ssp-card {
+  background: #110b0f !important;
+  border-color: rgba(255,255,255,0.1) !important;
+}
+
+/* ── 15. LIGHT THEME OVERRIDES (when toggled) ────────────── */
+[data-theme="light"] nav.navbar {
+  background: rgba(249,247,244,0.95) !important;
+  border-bottom-color: rgba(0,0,0,0.08) !important;
+}
+[data-theme="light"] .navbar-brand { color: #a67f1b !important; text-shadow: none !important; }
+[data-theme="light"] .nav-links a { color: rgba(42,36,39,0.65) !important; }
+[data-theme="light"] .nav-links a:hover { color: #2a2427 !important; background: rgba(0,0,0,0.04) !important; }
+[data-theme="light"] .story-card { background: rgba(240,236,229,0.9) !important; border-color: rgba(0,0,0,0.07) !important; }
+[data-theme="light"] .card-body { background: rgba(240,236,229,0.95) !important; }
+[data-theme="light"] .card-cover-title { background: linear-gradient(145deg, #e8e0d4, #ddd6c8) !important; }
+[data-theme="light"] .filter-btn { background: rgba(240,236,229,0.9) !important; border-color: rgba(0,0,0,0.1) !important; color: rgba(74,67,71,0.8) !important; }
+[data-theme="light"] .filter-btn.active { background: rgba(166,127,27,0.14) !important; color: #a67f1b !important; border-color: rgba(166,127,27,0.3) !important; }
+[data-theme="light"] .dash-hero { background: linear-gradient(160deg, #f0ece5 0%, #e6dfd6 60%, #ddd7ce 100%) !important; }
+[data-theme="light"] .dash-hero-title { color: #2a2427 !important; text-shadow: none !important; }
+
+/* ═══════════════════════════════════════════════════════════
+   HERO ART — CSS-ONLY (replaces Vanta)
+═══════════════════════════════════════════════════════════ */
+.dash-hero-vanta {
+  position: absolute !important;
+  inset: 0 !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+}
+
+/* Large glowing ink orbs */
+.hero-orb {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%,
+    rgba(201,168,76,0.18) 0%,
+    rgba(201,168,76,0.06) 40%,
+    transparent 70%);
+  animation: orbPulse 8s ease-in-out infinite var(--delay, 0s);
+  filter: blur(1px);
+}
+.hero-orb-2 {
+  background: radial-gradient(circle at 40% 40%,
+    rgba(139,26,46,0.15) 0%,
+    rgba(139,26,46,0.04) 45%,
+    transparent 70%);
+  animation-duration: 10s;
+}
+.hero-orb-3 {
+  background: radial-gradient(circle at 50% 50%,
+    rgba(201,168,76,0.12) 0%,
+    transparent 65%);
+  animation-duration: 6s;
+}
+@keyframes orbPulse {
+  0%, 100% { transform: scale(1) translateY(0); opacity: 0.7; }
+  50%       { transform: scale(1.12) translateY(-12px); opacity: 1; }
+}
+
+/* Quill accent shape */
+.hero-quill-accent {
+  position: absolute;
+  right: 12%;
+  top: -10px;
+  width: clamp(100px, 14vw, 180px);
+  height: auto;
+  opacity: 0.5;
+  animation: quillSway 9s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+@keyframes quillSway {
+  0%, 100% { transform: rotate(-4deg) translateY(0); }
+  50%       { transform: rotate(3deg) translateY(-8px); }
+}
+
+/* Floating dots */
+.hero-dots-field {
+  position: absolute;
+  inset: 0;
+}
+.hero-dot {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(201, 168, 76, 0.5);
+  animation: dotFloat var(--dur, 5s) ease-in-out infinite var(--del, 0s);
+}
+@keyframes dotFloat {
+  0%, 100% { transform: translateY(0) scale(1); opacity: 0.4; }
+  50%       { transform: translateY(-16px) scale(1.2); opacity: 0.9; }
+}
+
+/* Hero eyebrow label */
+.hero-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: rgba(201, 168, 76, 0.65);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  animation: fadeInUp 0.6s ease 0.2s both;
+}
+
+/* Hero content entrance animation */
+.dash-hero-content {
+  animation: fadeInUp 0.7s ease 0.1s both;
+}
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.dash-hero-title { animation: fadeInUp 0.7s ease 0.25s both; }
+.dash-hero-sub   { animation: fadeInUp 0.7s ease 0.4s both; }
+
+/* ═══════════════════════════════════════════════════════════
+   STORY CARD ENTRANCE ANIMATION
+═══════════════════════════════════════════════════════════ */
+.story-card {
+  animation: cardEnter 0.5s ease both;
+}
+.story-card:nth-child(1) { animation-delay: 0.05s; }
+.story-card:nth-child(2) { animation-delay: 0.10s; }
+.story-card:nth-child(3) { animation-delay: 0.15s; }
+.story-card:nth-child(4) { animation-delay: 0.20s; }
+.story-card:nth-child(5) { animation-delay: 0.25s; }
+.story-card:nth-child(6) { animation-delay: 0.30s; }
+@keyframes cardEnter {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SPLASH SCREEN — FORCE SHOW EVERY LOAD
+   (override sessionStorage check)
+═══════════════════════════════════════════════════════════ */
+/* The splash PHP already handles show/hide.
+   These styles ensure it looks great: */
+.iw-splash {
+  background: #080508 !important;
+}
+/* Smooth page reveal after splash exits */
+body:not(.splash-active) {
+  animation: pageReveal 0.4s ease both;
+}
+@keyframes pageReveal {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   CONTROLS BAR — PROPER LAYOUT
+═══════════════════════════════════════════════════════════ */
+.controls-bar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 20px 0 12px !important;
+  margin-bottom: 8px !important;
+  flex-wrap: wrap !important;
+  gap: 12px !important;
+  border-bottom: 1px solid rgba(255,255,255,0.05) !important;
+}
+
+.filter-tabs,
+.filters {
+  display: flex !important;
+  gap: 6px !important;
+  flex-wrap: wrap !important;
+  padding: 12px 0 8px !important;
+}
+
+/* Stories count heading */
+.stories-result-info {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: rgba(139,125,132,0.6);
+  padding: 0 0 8px;
+  letter-spacing: 0.5px;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   COVER TITLE CARD — IMPROVED TYPOGRAPHY
+═══════════════════════════════════════════════════════════ */
+.card-cover-title-text {
+  font-family: 'Dancing Script', cursive !important;
+  font-size: clamp(1.1rem, 2.8vw, 1.5rem) !important;
+  color: #c9a84c !important;
+  text-align: center !important;
+  z-index: 1 !important;
+  text-shadow: 0 0 20px rgba(201,168,76,0.35), 0 2px 8px rgba(0,0,0,0.6) !important;
+  line-height: 1.4 !important;
+  word-break: break-word !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.5px !important;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   GENRE BADGE / TAG
+═══════════════════════════════════════════════════════════ */
+.genre-badge,
+.card-tag {
+  display: inline-block !important;
+  padding: 3px 10px !important;
+  background: rgba(201,168,76,0.1) !important;
+  border: 1px solid rgba(201,168,76,0.2) !important;
+  border-radius: 99px !important;
+  color: rgba(201,168,76,0.85) !important;
+  font-family: 'JetBrains Mono', monospace !important;
+  font-size: 0.67rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.8px !important;
+  text-transform: uppercase !important;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   AUTHOR BADGE INITIALS
+═══════════════════════════════════════════════════════════ */
+.author-badge {
+  background: linear-gradient(135deg, #c9a84c, #8b1a2e) !important;
+  color: #fff !important;
+  font-size: 0.7rem !important;
+  font-weight: 700 !important;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   RESPONSIVE TWEAKS
+═══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .hero-quill-accent { display: none; }
+  .hero-orb { opacity: 0.5; }
+  nav.navbar { padding: 0 16px !important; }
+  .nav-welcome { display: none !important; }
+  .dash-hero { min-height: 220px !important; }
+}

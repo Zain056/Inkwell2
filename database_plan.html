@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inkwell2 — Database Architecture Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* ─ SCREEN STYLES ─ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 15px; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: #f9f8f5;
+  color: #1a1510;
+  line-height: 1.65;
+  padding: 0;
+}
+.page { max-width: 860px; margin: 0 auto; padding: 40px 48px 60px; }
+
+/* Header */
+.doc-header {
+  border-bottom: 3px solid #1a2744;
+  padding-bottom: 28px;
+  margin-bottom: 36px;
+}
+.doc-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  background: #1a2744;
+  color: #c9a84c;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .72rem;
+  border-radius: 4px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.doc-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.4rem;
+  font-weight: 700;
+  color: #1a2744;
+  margin-bottom: 6px;
+  line-height: 1.2;
+}
+.doc-title span { color: #c9a84c; }
+.doc-subtitle { color: #555; font-size: .95rem; margin-bottom: 14px; }
+.doc-meta { display: flex; gap: 24px; font-family: 'JetBrains Mono', monospace; font-size: .73rem; color: #777; }
+
+/* Sections */
+.section { margin-bottom: 40px; }
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: #1a2744;
+  border-left: 4px solid #c9a84c;
+  padding-left: 14px;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: #1a2744; color: #c9a84c;
+  font-family: 'JetBrains Mono', monospace; font-size: .75rem; font-weight: 700;
+  flex-shrink: 0;
+}
+.section-body { padding-left: 4px; }
+
+/* ER Diagram */
+.er-box {
+  background: #fff;
+  border: 2px solid #1a2744;
+  border-radius: 8px;
+  padding: 24px 28px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .82rem;
+  color: #1a2744;
+  white-space: pre;
+  line-height: 1.9;
+  overflow-x: auto;
+}
+
+/* Table blocks */
+.table-block {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 28px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.06);
+}
+.table-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  background: #1a2744;
+  color: #fff;
+}
+.table-name {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: .5px;
+}
+.table-desc { font-size: .8rem; opacity: .7; }
+table { width: 100%; border-collapse: collapse; }
+thead tr { background: #f0ece2; }
+th {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .72rem;
+  font-weight: 700;
+  color: #1a2744;
+  text-transform: uppercase;
+  letter-spacing: .8px;
+  padding: 10px 16px;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
+td { padding: 9px 16px; font-size: .86rem; border-bottom: 1px solid #f0ece2; vertical-align: top; }
+tr:last-child td { border-bottom: none; }
+tr:nth-child(even) td { background: #faf9f6; }
+.type-int { color: #1565c0; font-family: 'JetBrains Mono', monospace; font-size: .78rem; }
+.type-varchar { color: #2e7d32; font-family: 'JetBrains Mono', monospace; font-size: .78rem; }
+.type-enum { color: #6a1b9a; font-family: 'JetBrains Mono', monospace; font-size: .78rem; }
+.type-text { color: #e65100; font-family: 'JetBrains Mono', monospace; font-size: .78rem; }
+.type-ts { color: #00695c; font-family: 'JetBrains Mono', monospace; font-size: .78rem; }
+.fk { color: #c9a84c; font-weight: 700; font-family: 'JetBrains Mono', monospace; font-size: .78rem; }
+.pk { color: #d32f2f; font-weight: 700; font-family: 'JetBrains Mono', monospace; font-size: .78rem; }
+.note { font-size: .78rem; color: #888; font-style: italic; }
+
+/* Code block */
+.code-block {
+  background: #1a1a2e;
+  border-radius: 8px;
+  padding: 18px 22px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .78rem;
+  color: #e0e0ff;
+  white-space: pre;
+  overflow-x: auto;
+  margin-top: 12px;
+  line-height: 1.7;
+}
+.code-kw { color: #81d4fa; }
+.code-tbl { color: #fff176; }
+.code-type { color: #a5d6a7; }
+.code-str { color: #ef9a9a; }
+.code-cmt { color: #757575; font-style: italic; }
+
+/* Notes / alerts */
+.note-box {
+  padding: 14px 18px;
+  border-radius: 8px;
+  margin: 14px 0;
+  font-size: .88rem;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.note-box.info { background: #e3f2fd; border-left: 4px solid #1565c0; color: #1a2744; }
+.note-box.warn { background: #fff8e1; border-left: 4px solid #c9a84c; color: #5d4037; }
+.note-box.success { background: #e8f5e9; border-left: 4px solid #2e7d32; color: #1b5e20; }
+.note-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+
+/* Relationship table */
+.rel-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; border: 1px solid #ddd; }
+.rel-table th { background: #f0ece2; color: #1a2744; font-size: .78rem; padding: 10px 16px; text-align: left; border-bottom: 1px solid #ddd; font-family: 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: .7px; }
+.rel-table td { padding: 9px 16px; font-size: .84rem; border-bottom: 1px solid #f5f0e8; }
+.rel-table tr:last-child td { border-bottom: none; }
+.rel-cardinality { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #1565c0; font-size: .88rem; }
+
+/* Page break */
+.page-break { page-break-before: always; padding-top: 40px; }
+
+/* Footer */
+.doc-footer { margin-top: 60px; padding-top: 20px; border-top: 2px solid #1a2744; display: flex; justify-content: space-between; align-items: center; font-size: .75rem; color: #888; font-family: 'JetBrains Mono', monospace; }
+.doc-footer strong { color: #1a2744; }
+
+/* Print styles */
+@media print {
+  body { background: #fff; font-size: 13px; }
+  .page { padding: 20px 28px; max-width: none; }
+  .table-block { box-shadow: none; break-inside: avoid; }
+  .section { break-inside: avoid; }
+  .code-block { background: #f5f5f5; color: #1a1a1a; font-size: .72rem; border: 1px solid #ddd; }
+  .code-kw { color: #0d47a1; } .code-tbl { color: #4a148c; } .code-type { color: #1b5e20; } .code-str { color: #b71c1c; } .code-cmt { color: #616161; }
+  .er-box { font-size: .75rem; }
+  .type-int { color: #0d47a1; } .type-varchar { color: #1b5e20; } .type-enum { color: #4a148c; } .fk { color: #795548; } .pk { color: #b71c1c; }
+  @page { margin: 1.5cm 1.8cm; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- HEADER -->
+<div class="doc-header">
+  <div class="doc-badge">Technical Document</div>
+  <h1 class="doc-title">Inkwell2 &mdash; <span>Database Architecture</span></h1>
+  <p class="doc-subtitle">Complete schema design &amp; entity relationship plan for the Inkwell literary platform</p>
+  <div class="doc-meta">
+    <span>Version: 3.0</span>
+    <span>Date: August 2026</span>
+    <span>Engine: MySQL 8 / MariaDB 10.6+</span>
+    <span>Charset: utf8mb4</span>
+  </div>
+</div>
+
+<!-- SECTION 1: OVERVIEW -->
+<div class="section">
+  <h2 class="section-title"><span class="section-num">1</span> Database Overview</h2>
+  <div class="section-body">
+    <p>Inkwell2 uses a relational MySQL database with <strong>8 core tables</strong>. The schema is designed for a literary platform supporting user authentication, story creation with rich media (music &amp; video), paginated reading, ratings, comments, and bookmarks.</p>
+    <div class="note-box info">
+      <span class="note-icon">&#8505;</span>
+      <span>All tables use <strong>InnoDB engine</strong> with <strong>utf8mb4</strong> charset for full Unicode support. All foreign keys have <strong>ON DELETE CASCADE</strong> to maintain referential integrity.</span>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 2: ER DIAGRAM -->
+<div class="section">
+  <h2 class="section-title"><span class="section-num">2</span> Entity Relationship Diagram</h2>
+  <div class="section-body">
+    <div class="er-box">
+┌─────────────┐    1       N ┌──────────────┐    N       1 ┌────────────┐
+│   USERS     │─────────────▶│   STORIES    │─────────────▶│   GENRES   │
+│─────────────│             │──────────────│              │────────────│
+│ id (PK)     │             │ id (PK)      │              │ id (PK)    │
+│ name        │             │ user_id (FK) │              │ name       │
+│ email       │             │ genre_id(FK) │              │ slug       │
+│ password    │             │ title        │              │ color_hex  │
+│ avatar      │             │ content      │              │ icon_emoji │
+│ reading_*   │             │ music_file   │              └────────────┘
+│ writing_goal│             │ video_file   │
+└─────────────┘             │ status       │
+       │                    │ views        │
+       │ 1                  └──────────────┘
+       │                          │ 1
+       ├──────────────────────┐   │
+       │                      │   │ N
+       │ N                    │ N ▼
+       ▼                 ┌───────────────┐
+┌────────────────┐        │  STORY_PAGES  │
+│   COMMENTS     │        │───────────────│
+│────────────────│        │ id (PK)       │
+│ id (PK)        │        │ story_id (FK) │
+│ user_id (FK)   │        │ page_number   │
+│ body           │        │ content       │
+│ created_at     │        │ word_count    │
+└────────────────┘        └───────────────┘
+       │
+       │
+┌──────┴──────────┐  N     1  ┌──────────────────┐
+│    RATINGS      │            │  PAGE_BOOKMARKS  │
+│─────────────────│            │──────────────────│
+│ id (PK)         │            │ id (PK)          │
+│ story_id (FK)   │            │ user_id (FK)     │
+│ user_id (FK)    │            │ story_id (FK)    │
+│ score (1-5)     │            │ page_number      │
+└─────────────────┘            │ updated_at       │
+                               └──────────────────┘
+┌────────────────┐
+│   BOOKMARKS    │
+│────────────────│
+│ id (PK)        │
+│ user_id (FK)   │
+│ story_id (FK)  │
+│ created_at     │
+└────────────────┘
+    </div>
+  </div>
+</div>
+
+<!-- PAGE BREAK -->
+<div class="page-break"></div>
+
+<!-- SECTION 3: TABLE DEFINITIONS -->
+<div class="section">
+  <h2 class="section-title"><span class="section-num">3</span> Table Definitions</h2>
+
+  <!-- USERS -->
+  <div class="table-block">
+    <div class="table-header">
+      <span class="table-name">&#9679; users</span>
+      <span class="table-desc">Platform accounts — writers and readers</span>
+    </div>
+    <table>
+      <thead><tr><th>Column</th><th>Type</th><th>Constraints</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><strong>id</strong></td><td><span class="type-int">INT UNSIGNED</span></td><td><span class="pk">PRIMARY KEY</span> AUTO_INCREMENT</td><td>Unique user identifier</td></tr>
+        <tr><td><strong>name</strong></td><td><span class="type-varchar">VARCHAR(100)</span></td><td>NOT NULL</td><td>Display name</td></tr>
+        <tr><td><strong>email</strong></td><td><span class="type-varchar">VARCHAR(180)</span></td><td>NOT NULL, UNIQUE</td><td>Login email address</td></tr>
+        <tr><td><strong>password</strong></td><td><span class="type-varchar">VARCHAR(255)</span></td><td>NOT NULL</td><td>Bcrypt hashed password</td></tr>
+        <tr><td><strong>bio</strong></td><td><span class="type-text">TEXT</span></td><td>NULL</td><td>Author biography</td></tr>
+        <tr><td><strong>avatar</strong></td><td><span class="type-varchar">VARCHAR(255)</span></td><td>NULL</td><td>Filename in uploads/avatars/</td></tr>
+        <tr><td><strong>reading_font</strong></td><td><span class="type-varchar">VARCHAR(50)</span></td><td>DEFAULT 'Lora'</td><td>Preferred reading font</td></tr>
+        <tr><td><strong>reading_size</strong></td><td><span class="type-int">TINYINT</span></td><td>DEFAULT 17</td><td>Font size preference (px)</td></tr>
+        <tr><td><strong>reading_mode</strong></td><td><span class="type-enum">ENUM</span></td><td>dark/sepia/paper DEFAULT dark</td><td>Reading theme preference</td></tr>
+        <tr><td><strong>writing_goal</strong></td><td><span class="type-int">SMALLINT UNSIGNED</span></td><td>DEFAULT 0</td><td>Daily word count goal</td></tr>
+        <tr><td><strong>created_at</strong></td><td><span class="type-ts">TIMESTAMP</span></td><td>DEFAULT CURRENT_TIMESTAMP</td><td>Account creation date</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- GENRES -->
+  <div class="table-block">
+    <div class="table-header">
+      <span class="table-name">&#9679; genres</span>
+      <span class="table-desc">Story category taxonomy</span>
+    </div>
+    <table>
+      <thead><tr><th>Column</th><th>Type</th><th>Constraints</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><strong>id</strong></td><td><span class="type-int">INT UNSIGNED</span></td><td><span class="pk">PRIMARY KEY</span> AUTO_INCREMENT</td><td>Genre ID</td></tr>
+        <tr><td><strong>name</strong></td><td><span class="type-varchar">VARCHAR(80)</span></td><td>NOT NULL, UNIQUE</td><td>Genre label (e.g. &ldquo;Fantasy&rdquo;)</td></tr>
+        <tr><td><strong>slug</strong></td><td><span class="type-varchar">VARCHAR(80)</span></td><td>UNIQUE</td><td>URL-friendly slug</td></tr>
+        <tr><td><strong>color_hex</strong></td><td><span class="type-varchar">VARCHAR(7)</span></td><td>NULL</td><td>UI accent color (#RRGGBB)</td></tr>
+        <tr><td><strong>icon_emoji</strong></td><td><span class="type-varchar">VARCHAR(8)</span></td><td>NULL</td><td>Genre emoji icon</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- STORIES -->
+  <div class="table-block">
+    <div class="table-header">
+      <span class="table-name">&#9679; stories</span>
+      <span class="table-desc">Core content table — supports rich media</span>
+    </div>
+    <table>
+      <thead><tr><th>Column</th><th>Type</th><th>Constraints</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><strong>id</strong></td><td><span class="type-int">INT UNSIGNED</span></td><td><span class="pk">PK</span> AUTO_INCREMENT</td><td>Story ID</td></tr>
+        <tr><td><strong>user_id</strong></td><td><span class="type-int">INT UNSIGNED</span></td><td><span class="fk">FK &rarr; users(id)</span> CASCADE</td><td>Author</td></tr>
+        <tr><td><strong>genre_id</strong></td><td><span class="type-int">INT UNSIGNED</span></td><td><span class="fk">FK &rarr; genres(id)</span></td><td>Story genre</td></tr>
+        <tr><td><strong>title</strong></td><td><span class="type-varchar">VARCHAR(255)</span></td><td>NOT NULL</td><td>Story title</td></tr>
+        <tr><td><strong>content</strong></td><td><span class="type-text">LONGTEXT</span></td><td>NOT NULL</td><td>Full story HTML content</td></tr>
+        <tr><td><strong>status</strong></td><td><span class="type-enum">ENUM</span></td><td>draft/published DEFAULT draft</td><td>Visibility</td></tr>
+        <tr><td><strong>cover_image</strong></td><td><span class="type-varchar">VARCHAR(255)</span></td><td>NULL</td><td>Filename in uploads/covers/</td></tr>
+        <tr><td><strong>music_file</strong></td><td><span class="type-varchar">VARCHAR(255)</span></td><td>NULL</td><td>Background music file</td></tr>
+        <tr><td><strong>music_start_page</strong></td><td><span class="type-int">INT UNSIGNED</span></td><td>DEFAULT 1</td><td>Page where music starts</td></tr>
+        <tr><td><strong>music_end_page</strong></td><td><span class="type-int">INT UNSIGNED</span></td><td>NULL</td><td>Page where music stops (NULL = forever)</td></tr>
+        <tr><td><strong>music_position</strong></td><td><span class="type-enum">ENUM</span></td><td>start/end/both DEFAULT start</td><td>Play timing</td></tr>
+        <tr><td><strong>video_file</strong></td><td><span class="type-varchar">VARCHAR(255)</span></td><td>NULL</td><td>Embedded video file</td></tr>
+        <tr><td><strong>video_page</strong></td><td><span class="type-int">INT UNSIGNED</span></td><td>DEFAULT 1</td><td>Page where video appears</td></tr>
+        <tr><td><strong>views</strong></td><td><span class="type-int">INT UNSIGNED</span></td><td>DEFAULT 0</td><td>View counter</td></tr>
+        <tr><td><strong>created_at</strong></td><td><span class="type-ts">TIMESTAMP</span></td><td>DEFAULT CURRENT_TIMESTAMP</td><td>Publication date</td></tr>
+        <tr><td><strong>updated_at</strong></td><td><span class="type-ts">TIMESTAMP</span></td><td>ON UPDATE CURRENT_TIMESTAMP</td><td>Last edit timestamp</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- STORY_PAGES -->
+  <div class="table-block">
+    <div class="table-header">
+      <span class="table-name">&#9679; story_pages</span>
+      <span class="table-desc">Pre-computed page splits for the book reader</span>
+    </div>
+    <table>
+      <thead><tr><th>Column</th><th>Type</th><th>Constraints</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><strong>id</strong></td><td><span class="type-int">INT UNSIGNED</span></td><td><span class="pk">PK</span> AUTO_INCREMENT</td><td></td></tr>
+        <tr><td><strong>story_id</strong></td><td><span class="type-int">INT UNSIGNED</span></td><td><span class="fk">FK &rarr; stories(id)</span> CASCADE</td><td></td></tr>
+        <tr><td><strong>page_number</strong></td><td><span class="type-int">SMALLINT UNSIGNED</span></td><td>NOT NULL</td><td>1-indexed page number</td></tr>
+        <tr><td><strong>content</strong></td><td><span class="type-text">MEDIUMTEXT</span></td><td>NOT NULL</td><td>HTML content of this page</td></tr>
+        <tr><td><strong>word_count</strong></td><td><span class="type-int">SMALLINT UNSIGNED</span></td><td>DEFAULT 0</td><td>Words on this page</td></tr>
+        <tr><td colspan="4"><span class="note">UNIQUE KEY on (story_id, page_number)</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- COMMENTS, RATINGS, BOOKMARKS -->
+  <div class="table-block">
+    <div class="table-header">
+      <span class="table-name">&#9679; comments</span>
+      <span class="table-desc">Reader comments on stories</span>
+    </div>
+    <table>
+      <thead><tr><th>Column</th><th>Type</th><th>Constraints</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><strong>id</strong></td><td><span class="type-int">INT UNSIGNED</span></td><td><span class="pk">PK</span></td><td></td></tr>
+        <tr><td><strong>story_id</strong></td><td><span class="type-int">INT UNSIGNED</span></td><td><span class="fk">FK &rarr; stories(id)</span> CASCADE</td><td></td></tr>
+        <tr><td><strong>user_id</strong></td><td><span class="type-int">INT UNSIGNED</span></td><td><span class="fk">FK &rarr; users(id)</span> CASCADE</td><td></td></tr>
+        <tr><td><strong>body</strong></td><td><span class="type-text">TEXT</span></td><td>NOT NULL</td><td>Comment content</td></tr>
+        <tr><td><strong>created_at</strong></td><td><span class="type-ts">TIMESTAMP</span></td><td>DEFAULT CURRENT_TIMESTAMP</td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-block">
+    <div class="table-header">
+      <span class="table-name">&#9679; ratings</span>
+      <span class="table-desc">1-5 star ratings per user per story</span>
+    </div>
+    <table>
+      <thead><tr><th>Column</th><th>Type</th><th>Constraints</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><strong>id</strong></td><td><span class="type-int">INT UNSIGNED</span></td><td><span class="pk">PK</span></td><td></td></tr>
+        <tr><td><strong>story_id</strong></td><td><span class="type-int">INT UNSIGNED</span></td><td><span class="fk">FK &rarr; stories(id)</span> CASCADE</td><td></td></tr>
+        <tr><td><strong>user_id</strong></td><td><span class="type-int">INT UNSIGNED</span></td><td><span class="fk">FK &rarr; users(id)</span> CASCADE</td><td></td></tr>
+        <tr><td><strong>score</strong></td><td><span class="type-int">TINYINT</span></td><td>NOT NULL, CHECK(1-5)</td><td>Star rating 1&ndash;5</td></tr>
+        <tr><td colspan="4"><span class="note">UNIQUE KEY on (story_id, user_id) — one rating per reader per story</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-block">
+    <div class="table-header">
+      <span class="table-name">&#9679; bookmarks &amp; page_bookmarks</span>
+      <span class="table-desc">Story saves and reading position memory</span>
+    </div>
+    <table>
+      <thead><tr><th>Table</th><th>Column</th><th>Type</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td rowspan="4">bookmarks</td><td>id</td><td><span class="pk">PK</span></td><td>Story save</td></tr>
+        <tr><td>user_id</td><td><span class="fk">FK &rarr; users</span></td><td>CASCADE</td></tr>
+        <tr><td>story_id</td><td><span class="fk">FK &rarr; stories</span></td><td>CASCADE</td></tr>
+        <tr><td>created_at</td><td><span class="type-ts">TIMESTAMP</span></td><td>UNIQUE(user_id, story_id)</td></tr>
+        <tr><td rowspan="5">page_bookmarks</td><td>id</td><td><span class="pk">PK</span></td><td>Reading position</td></tr>
+        <tr><td>user_id</td><td><span class="fk">FK &rarr; users</span></td><td>CASCADE</td></tr>
+        <tr><td>story_id</td><td><span class="fk">FK &rarr; stories</span></td><td>CASCADE</td></tr>
+        <tr><td>page_number</td><td><span class="type-int">SMALLINT</span></td><td>DEFAULT 1 — saved page position</td></tr>
+        <tr><td>updated_at</td><td><span class="type-ts">TIMESTAMP</span></td><td>ON UPDATE CURRENT_TIMESTAMP</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="page-break"></div>
+
+<!-- SECTION 4: SQL -->
+<div class="section">
+  <h2 class="section-title"><span class="section-num">4</span> Migration SQL</h2>
+  <div class="section-body">
+    <p>Run <strong>schema.sql</strong> first (base tables), then run <strong>migration_music_video.sql</strong> to add media support:</p>
+    <div class="code-block"><span class="code-cmt">-- Step 1: Import schema.sql in phpMyAdmin</span>
+<span class="code-cmt">-- Step 2: Run migration_music_video.sql in phpMyAdmin SQL tab</span>
+
+<span class="code-kw">ALTER TABLE</span> <span class="code-tbl">stories</span>
+  <span class="code-kw">ADD COLUMN IF NOT EXISTS</span> music_file       <span class="code-type">VARCHAR(255)</span> <span class="code-kw">DEFAULT</span> <span class="code-str">NULL</span>,
+  <span class="code-kw">ADD COLUMN IF NOT EXISTS</span> music_start_page <span class="code-type">INT UNSIGNED</span>  <span class="code-kw">DEFAULT</span> 1,
+  <span class="code-kw">ADD COLUMN IF NOT EXISTS</span> music_end_page   <span class="code-type">INT UNSIGNED</span>  <span class="code-kw">DEFAULT</span> <span class="code-str">NULL</span>,
+  <span class="code-kw">ADD COLUMN IF NOT EXISTS</span> video_file       <span class="code-type">VARCHAR(255)</span> <span class="code-kw">DEFAULT</span> <span class="code-str">NULL</span>,
+  <span class="code-kw">ADD COLUMN IF NOT EXISTS</span> video_page       <span class="code-type">INT UNSIGNED</span>  <span class="code-kw">DEFAULT</span> 1,
+  <span class="code-kw">ADD COLUMN IF NOT EXISTS</span> views            <span class="code-type">INT UNSIGNED</span>  <span class="code-kw">DEFAULT</span> 0;
+
+<span class="code-kw">CREATE TABLE IF NOT EXISTS</span> <span class="code-tbl">story_pages</span> (
+    id          <span class="code-type">INT UNSIGNED</span> AUTO_INCREMENT <span class="code-kw">PRIMARY KEY</span>,
+    story_id    <span class="code-type">INT UNSIGNED</span> NOT NULL,
+    page_number <span class="code-type">SMALLINT UNSIGNED</span> NOT NULL,
+    content     <span class="code-type">MEDIUMTEXT</span> NOT NULL,
+    word_count  <span class="code-type">SMALLINT UNSIGNED</span> DEFAULT 0,
+    UNIQUE KEY unique_page (story_id, page_number),
+    FOREIGN KEY (story_id) REFERENCES stories(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+<span class="code-kw">CREATE TABLE IF NOT EXISTS</span> <span class="code-tbl">page_bookmarks</span> (
+    id          <span class="code-type">INT UNSIGNED</span> AUTO_INCREMENT <span class="code-kw">PRIMARY KEY</span>,
+    user_id     <span class="code-type">INT UNSIGNED</span> NOT NULL,
+    story_id    <span class="code-type">INT UNSIGNED</span> NOT NULL,
+    page_number <span class="code-type">SMALLINT UNSIGNED</span> NOT NULL DEFAULT 1,
+    updated_at  <span class="code-type">TIMESTAMP</span> DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY unique_page_bookmark (user_id, story_id),
+    FOREIGN KEY (user_id)  REFERENCES users(id)   ON DELETE CASCADE,
+    FOREIGN KEY (story_id) REFERENCES stories(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 5: INDEXES -->
+<div class="section">
+  <h2 class="section-title"><span class="section-num">5</span> Performance Indexes</h2>
+  <div class="section-body">
+    <table class="rel-table">
+      <thead><tr><th>Table</th><th>Index</th><th>Columns</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>stories</td><td>idx_user</td><td>user_id</td><td>Fetch all stories by author</td></tr>
+        <tr><td>stories</td><td>idx_genre</td><td>genre_id</td><td>Filter by genre</td></tr>
+        <tr><td>stories</td><td>idx_status</td><td>status</td><td>Show only published stories</td></tr>
+        <tr><td>stories</td><td>idx_created</td><td>created_at DESC</td><td>Sort by newest</td></tr>
+        <tr><td>comments</td><td>idx_story</td><td>story_id</td><td>Load story comments</td></tr>
+        <tr><td>ratings</td><td>idx_story</td><td>story_id</td><td>Calculate avg rating</td></tr>
+        <tr><td>ratings</td><td>uq_user_story</td><td>(user_id, story_id)</td><td>One rating per user</td></tr>
+        <tr><td>page_bookmarks</td><td>uq_user_story</td><td>(user_id, story_id)</td><td>Resume reading position</td></tr>
+      </tbody>
+    </table>
+    <div class="note-box success" style="margin-top:14px">
+      <span class="note-icon">&#10003;</span>
+      <span>The AI features (Gemini API) are <strong>stateless</strong> &mdash; no database table needed. Rate limiting uses PHP session storage only.</span>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 6: RELATIONSHIPS -->
+<div class="section">
+  <h2 class="section-title"><span class="section-num">6</span> Relationship Summary</h2>
+  <div class="section-body">
+    <table class="rel-table">
+      <thead><tr><th>Parent</th><th>Cardinality</th><th>Child</th><th>Behaviour</th></tr></thead>
+      <tbody>
+        <tr><td>users</td><td><span class="rel-cardinality">1 &rarr; N</span></td><td>stories</td><td>CASCADE DELETE</td></tr>
+        <tr><td>users</td><td><span class="rel-cardinality">1 &rarr; N</span></td><td>comments</td><td>CASCADE DELETE</td></tr>
+        <tr><td>users</td><td><span class="rel-cardinality">1 &rarr; N</span></td><td>ratings</td><td>CASCADE DELETE</td></tr>
+        <tr><td>users</td><td><span class="rel-cardinality">1 &rarr; N</span></td><td>bookmarks</td><td>CASCADE DELETE</td></tr>
+        <tr><td>users</td><td><span class="rel-cardinality">1 &rarr; N</span></td><td>page_bookmarks</td><td>CASCADE DELETE</td></tr>
+        <tr><td>stories</td><td><span class="rel-cardinality">1 &rarr; N</span></td><td>comments</td><td>CASCADE DELETE</td></tr>
+        <tr><td>stories</td><td><span class="rel-cardinality">1 &rarr; N</span></td><td>ratings</td><td>CASCADE DELETE</td></tr>
+        <tr><td>stories</td><td><span class="rel-cardinality">1 &rarr; N</span></td><td>story_pages</td><td>CASCADE DELETE</td></tr>
+        <tr><td>stories</td><td><span class="rel-cardinality">1 &rarr; N</span></td><td>page_bookmarks</td><td>CASCADE DELETE</td></tr>
+        <tr><td>genres</td><td><span class="rel-cardinality">1 &rarr; N</span></td><td>stories</td><td>RESTRICT (genre must exist)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="doc-footer">
+  <span><strong>Inkwell2</strong> &mdash; Database Architecture v3.0</span>
+  <span>Confidential &mdash; Internal Use Only</span>
+</div>
+
+</div><!-- /page -->
+</body>
+</html>
